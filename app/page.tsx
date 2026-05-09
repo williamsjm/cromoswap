@@ -1,65 +1,142 @@
-import Image from "next/image";
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'CromoSwap | Intercambia barajitas del Mundial 2026',
+  description: 'La plataforma de referencia en Latinoamérica para intercambiar barajitas del Álbum Panini FIFA World Cup 2026',
+  openGraph: {
+    locale: 'es-419',
+    type: 'website',
+  },
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-white">
+      {/* Navigation */}
+      <nav className="px-4 sm:px-6 lg:px-8 py-4 border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="text-2xl font-bold text-primary">CromoSwap</div>
+          <div className="flex gap-4">
+            <a href="/auth/login" className="text-neutral-600 hover:text-primary transition-colors">
+              Inicia sesión
+            </a>
+            <a href="/auth/register" className="btn-press px-4 py-2 bg-primary text-white rounded-lg font-medium">
+              Regístrate
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
+            Intercambia barajitas del <span className="text-primary">Mundial 2026</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-xl text-neutral-600 mb-8 max-w-2xl mx-auto">
+            La plataforma más segura y rápida para encontrar coleccionistas, hacer matches automáticos y coordinar intercambios en Latinoamérica.
           </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="/auth/register"
+              className="btn-press px-8 py-3 bg-primary text-white rounded-lg font-medium text-lg hover-scale"
+            >
+              Regístrate gratis →
+            </a>
+            <a
+              href="#features"
+              className="btn-press px-8 py-3 border-2 border-primary text-primary rounded-lg font-medium text-lg hover:bg-primary hover:text-white transition-colors"
+            >
+              Conocer más
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="px-4 sm:px-6 lg:px-8 py-24 bg-neutral-50">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-4xl font-bold text-center mb-16">¿Por qué CromoSwap?</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Feature 1: Matchmaking */}
+            <div className="p-8 bg-white rounded-lg border border-neutral-200 hover-scale">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                <span className="text-2xl">⚡</span>
+              </div>
+              <h3 className="text-2xl font-bold mb-3">Matchmaking automático</h3>
+              <p className="text-neutral-600">
+                Nuestro sistema encuentra automáticamente coleccionistas con quienes puedes hacer intercambios justos. Sin búsquedas manuales.
+              </p>
+            </div>
+
+            {/* Feature 2: Secure Trades */}
+            <div className="p-8 bg-white rounded-lg border border-neutral-200 hover-scale">
+              <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center mb-4">
+                <span className="text-2xl">🔒</span>
+              </div>
+              <h3 className="text-2xl font-bold mb-3">Intercambios seguros</h3>
+              <p className="text-neutral-600">
+                Sistema de reputación, direcciones encriptadas y coordinación de envío integrada. Tu confianza es nuestra prioridad.
+              </p>
+            </div>
+
+            {/* Feature 3: Rarity Index */}
+            <div className="p-8 bg-white rounded-lg border border-neutral-200 hover-scale">
+              <div className="w-12 h-12 bg-rarity-ultra/10 rounded-lg flex items-center justify-center mb-4">
+                <span className="text-2xl">💎</span>
+              </div>
+              <h3 className="text-2xl font-bold mb-3">Índice de rareza en tiempo real</h3>
+              <p className="text-neutral-600">
+                Descubre cuán raras son tus barajitas faltantes. Ve el Top 10 de las más buscadas en la plataforma.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section (Placeholder) */}
+      <section className="px-4 sm:px-6 lg:px-8 py-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div>
+              <div className="text-5xl font-bold text-primary mb-2">980</div>
+              <p className="text-neutral-600">Barajitas del álbum</p>
+            </div>
+            <div>
+              <div className="text-5xl font-bold text-primary mb-2">∞</div>
+              <p className="text-neutral-600">Coleccionistas conectados</p>
+            </div>
+            <div>
+              <div className="text-5xl font-bold text-primary mb-2">🌎</div>
+              <p className="text-neutral-600">Latinoamérica entera</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="px-4 sm:px-6 lg:px-8 py-24 bg-primary text-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold mb-6">Empieza ahora</h2>
+          <p className="text-xl mb-8 text-blue-100">
+            Registra tu colección y encuentra tu primer match en minutos.
+          </p>
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/auth/register"
+            className="btn-press inline-block px-8 py-3 bg-white text-primary rounded-lg font-medium text-lg hover-scale"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Regístrate gratis
           </a>
         </div>
-      </main>
+      </section>
+
+      {/* Footer */}
+      <footer className="px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-200">
+        <div className="max-w-7xl mx-auto text-center text-neutral-600">
+          <p>© 2026 CromoSwap. Made with ⚽ for collectors.</p>
+        </div>
+      </footer>
     </div>
   );
 }

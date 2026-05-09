@@ -1,0 +1,322 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  country       String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts              Account[]
+  sessions              Session[]
+  stickers              UserSticker[]
+  wishlist              Wishlist[]
+  tradesInitiated       Trade[] @relation("initiator")
+  tradesReceived        Trade[] @relation("receiver")
+  matchesAsUserA        Match[] @relation("userA")
+  matchesAsUserB        Match[] @relation("userB")
+  offers                Offer[]
+  counteroffers         Counteroffer[]
+  messages              Message[]
+  ratingsGiven          Rating[] @relation("rater")
+  ratingsReceived       Rating[] @relation("rated")
+  reportsSubmitted      Report[] @relation("reporter")
+  reportsReceived       Report[] @relation("target")
+  tradeAddresses        TradeAddress[]
+
+  @@index([email])
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Sticker {
+  id        String  @id @default(cuid())
+  number    Int     @unique
+  name      String
+  team      String
+  type      String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+
+  userStickers UserSticker[]
+  wishlists    Wishlist[]
+  tradeStickers TradeSticker[]
+  offerStickers OfferSticker[]
+  rarityScore  StickerRarityScore?
+
+  @@index([number])
+  @@index([team])
+}
+
+model UserSticker {
+  id        String   @id @default(cuid())
+  userId    String
+  stickerId String
+  count     Int      @default(1)
+  isForTrade Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sticker Sticker @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, stickerId])
+  @@index([userId])
+  @@index([stickerId])
+  @@index([isForTrade])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  stickerId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sticker Sticker @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, stickerId])
+  @@index([userId])
+  @@index([stickerId])
+}
+
+model Match {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+
+  userA User @relation("userA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("userB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+  @@index([status])
+}
+
+model Trade {
+  id          String   @id @default(cuid())
+  initiatorId String
+  receiverId  String
+  status      String   @default("PENDING")
+  expiresAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  initiator      User @relation("initiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  receiver       User @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  stickers       TradeSticker[]
+  address        TradeAddress?
+  chat           Chat?
+  ratings        Rating[]
+
+  @@index([initiatorId])
+  @@index([receiverId])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+model TradeSticker {
+  id        String   @id @default(cuid())
+  tradeId   String
+  stickerId String
+  fromUserId String
+  createdAt DateTime @default(now())
+
+  trade   Trade   @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  sticker Sticker @relation(fields: [stickerId], references: [id])
+
+  @@index([tradeId])
+  @@index([stickerId])
+}
+
+model TradeAddress {
+  id               String   @id @default(cuid())
+  tradeId          String   @unique
+  userId           String
+  encryptedAddress String   @db.Text
+  iv               String
+  authTag          String
+  city             String
+  country          String
+  method           String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  trade Trade @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([tradeId])
+  @@index([userId])
+}
+
+model Offer {
+  id          String   @id @default(cuid())
+  authorId    String
+  description String?
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  author       User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  stickers     OfferSticker[]
+  counteroffers Counteroffer[]
+
+  @@index([authorId])
+  @@index([status])
+}
+
+model OfferSticker {
+  id       String @id @default(cuid())
+  offerId  String
+  stickerId String
+  role     String
+
+  offer   Offer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  sticker Sticker @relation(fields: [stickerId], references: [id])
+
+  @@index([offerId])
+  @@index([stickerId])
+}
+
+model Counteroffer {
+  id       String   @id @default(cuid())
+  offerId  String
+  authorId String
+  status   String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  offer  Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([offerId])
+  @@index([authorId])
+}
+
+model Chat {
+  id        String   @id @default(cuid())
+  tradeId   String   @unique
+  createdAt DateTime @default(now())
+
+  trade    Trade     @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([tradeId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  chatId    String
+  senderId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  deletedAt DateTime?
+  readAt    DateTime?
+
+  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model Rating {
+  id       String   @id @default(cuid())
+  raterId  String
+  ratedId  String
+  tradeId  String
+  score    Int
+  comment  String?
+  createdAt DateTime @default(now())
+
+  rater User   @relation("rater", fields: [raterId], references: [id], onDelete: Cascade)
+  rated User   @relation("rated", fields: [ratedId], references: [id], onDelete: Cascade)
+  trade Trade  @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@unique([raterId, tradeId])
+  @@index([raterId])
+  @@index([ratedId])
+  @@index([tradeId])
+}
+
+model StickerRarityScore {
+  stickerId    String  @id
+  demandCount  Int     @default(0)
+  supplyCount  Int     @default(0)
+  demandScore  Float   @default(0)
+  scarcityScore Float  @default(0)
+  rarityIndex  Float   @default(0)
+  tier         String  @default("comun")
+  calculatedAt DateTime @default(now()) @updatedAt
+
+  sticker Sticker @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+
+  @@index([calculatedAt])
+  @@index([tier])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  reporterId String
+  targetId  String
+  reason    String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+
+  reporter User @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  target   User @relation("target", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([reporterId])
+  @@index([targetId])
+  @@index([status])
+}
