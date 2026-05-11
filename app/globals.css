@@ -1,64 +1,92 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* CromoSwap design tokens */
+  --cs-primary:    #5B3DB5;
+  --cs-accent:     #7C5CBF;
+  --cs-surface:    #EDE9F7;
+  --cs-bg:         #F5F3FC;
+  --cs-text:       #1E1440;
+  --cs-muted:      #6B6485;
+  --cs-border:     #C4B8E8;
+  --cs-success:    #27AE6B;
+  --cs-warning:    #F0A500;
+  --cs-danger:     #E53E3E;
+  --cs-radius:     10px;
 
-  /* Design Tokens */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Animation easings */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* Colors */
-  --primary: #2563eb;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --destructive: #ef4444;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--cs-bg);
+  --color-foreground: var(--cs-text);
+  --font-sans: 'Barlow', sans-serif;
+  --font-condensed: 'Barlow Condensed', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-/* Shimmer animation for skeletons */
+/* Shimmer for skeletons */
 @keyframes shimmer {
-  0%, 100% {
-    background-position: -1000px 0;
-  }
-  50% {
-    background-position: 1000px 0;
-  }
+  0%, 100% { background-position: -1000px 0; }
+  50%       { background-position:  1000px 0; }
+}
+
+/* Card float for CromoStickerCard */
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0px) rotateX(0deg); }
+  50%       { transform: translateY(-6px) rotateX(2deg); }
+}
+
+/* Holographic shimmer diagonal */
+@keyframes shimmerDiag {
+  0%   { transform: translateX(-100%) skewX(-15deg); opacity: 0; }
+  50%  { opacity: 0.6; }
+  100% { transform: translateX(200%) skewX(-15deg); opacity: 0; }
+}
+
+/* Stat bar fill */
+@keyframes statFill {
+  from { width: 0; }
 }
 
 @layer utilities {
-  .animate-shimmer {
-    animation: shimmer 2s infinite ease-in-out;
-  }
-
-  /* Press feedback for buttons */
+  /* Press feedback */
   .btn-press {
     @apply transition-transform duration-100 active:scale-97;
   }
 
-  /* Hover scale (desktop only) */
+  /* Hover scale — desktop only */
   @media (hover: hover) and (pointer: fine) {
     .hover-scale {
       @apply transition-transform duration-200 hover:scale-102;
     }
   }
 
-  /* Reduce motion for accessibility */
+  /* Shimmer skeleton */
+  .animate-shimmer {
+    animation: shimmer 2s infinite ease-in-out;
+  }
+
+  /* Card float */
+  .animate-card-float {
+    animation: cardFloat 4s ease-in-out infinite;
+  }
+
+  /* Holographic diagonal shimmer */
+  .animate-shimmer-diag {
+    animation: shimmerDiag 5s ease-in-out infinite;
+  }
+
+  /* Stat bar animation */
+  .animate-stat-fill {
+    animation: statFill 0.6s ease forwards;
+  }
+
+  /* Reduce motion */
   @media (prefers-reduced-motion: reduce) {
     * {
       animation-duration: 0.01ms !important;
@@ -67,16 +95,25 @@
     }
   }
 
-  /* Touch device hover states */
+  /* Touch — disable hover scale */
   @media (hover: none) and (pointer: coarse) {
-    .hover-scale {
-      @apply hover:scale-100;
-    }
+    .hover-scale { @apply hover:scale-100; }
   }
 }
 
+/* Base */
+html {
+  background-color: var(--cs-bg);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--cs-bg);
+  color: var(--cs-text);
+  font-family: 'Barlow', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  color: var(--cs-text);
 }

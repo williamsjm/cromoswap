@@ -76,22 +76,28 @@ model VerificationToken {
 }
 
 model Sticker {
-  id        String  @id @default(cuid())
-  number    Int     @unique
-  name      String
-  team      String
-  type      String
-  imageUrl  String?
-  createdAt DateTime @default(now())
+  id           String  @id @default(cuid())
+  number       Int     @unique
+  name         String
+  team         String
+  type         String
+  imageUrl     String?
+  teamBadgeUrl String?
+  flagUrl      String?
+  position     String?
+  rating       Int?
+  stats        Json?
+  createdAt    DateTime @default(now())
 
-  userStickers UserSticker[]
-  wishlists    Wishlist[]
+  userStickers  UserSticker[]
+  wishlists     Wishlist[]
   tradeStickers TradeSticker[]
   offerStickers OfferSticker[]
-  rarityScore  StickerRarityScore?
+  rarityScore   StickerRarityScore?
 
   @@index([number])
   @@index([team])
+  @@index([type])
 }
 
 model UserSticker {

@@ -1,10 +1,14 @@
 'use client';
 
 import { useUserStickers } from '@/hooks/react-query/useUserStickers';
+import { useWishlist } from '@/hooks/react-query/useWishlist';
+import { useAllStickers } from '@/hooks/react-query/useAllStickers';
 import { StickerCard } from './StickerCard';
 
 export function AlbumGrid() {
-  const { data: stickers, isLoading, isError } = useUserStickers();
+  const { data: owned } = useUserStickers();
+  const { data: wishlist } = useWishlist();
+  const { data: allStickers, isLoading, isError } = useAllStickers();
 
   if (isLoading) {
     return (
@@ -23,22 +27,19 @@ export function AlbumGrid() {
     );
   }
 
-  if (!stickers || stickers.length === 0) {
-    return (
-      <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-12 text-center">
-        <div className="text-4xl mb-3">🎴</div>
-        <p className="font-semibold text-neutral-900">Tu álbum está vacío</p>
-        <p className="text-sm text-neutral-600 mt-1">
-          Comienza a intercambiar stickers para llenar tu colección
-        </p>
-      </div>
-    );
-  }
+  // Build ownership map for O(1) lookup
+  const ownedMap = new Map(owned?.map((u) => [u.stickerId, u]) ?? []);
+  const wishlistSet = new Set(wishlist?.map((w) => w.stickerId) ?? []);
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-      {stickers.map((userSticker) => (
-        <StickerCard key={userSticker.id} userSticker={userSticker} />
+      {allStickers?.map((sticker) => (
+        <StickerCard
+          key={sticker.id}
+          sticker={sticker}
+          userSticker={ownedMap.get(sticker.id) ?? null}
+          inWishlist={wishlistSet.has(sticker.id)}
+        />
       ))}
     </div>
   );
